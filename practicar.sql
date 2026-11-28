@@ -60,5 +60,30 @@ BEGIN
 	END if;
 END //
 
-	
+-- RF01
+SELECT * FROM employees e WHERE e.salary < 2000;
+-- RF02
+SELECT DISTINCT e.start_date, e.end_date FROM employees e; 
+-- RF03 
+SELECT DISTINCT e.name_emp, e.salary FROM employees e WHERE (salary => 2000 AND salary <= 3000);
+-- RF04 
+SELECT * FROM departments d
+WHERE EXISTS ( SELECT * FROM employees e WHERE e.department_id = d.department_id);
+-- RF05
+SELECT * FROM departments d
+WHERE NOT EXISTS ( SELECT * FROM employees e WHERE e.department_id = d.department_id);
+-- RF06 
+SELECT COUNT(*) AS tot, 
+		MIN(e.salary) AS min, 
+		MAX(e.salary) AS MAX,
+		AVG(e.salary) AS med,
+		SUM(e.salary) AS SUM
+FROM employees e;
+-- RF07
+SELECT e.department_id, COUNT(*) AS tot, AVG(e.salary) AS med,
+       AVG(e.salary * (1 + e.fee)) AS mcc, SUM(e.salary) AS sum
+FROM employees e
+JOIN departments d ON d.department_id = e.department_id
+GROUP BY e.department_id;
+
 
