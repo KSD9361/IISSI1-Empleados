@@ -7,7 +7,6 @@
 
 USE employees_db;
 
--- #region p_populate
 DELIMITER //
 CREATE OR REPLACE PROCEDURE p_populate()
 BEGIN
@@ -15,11 +14,16 @@ BEGIN
 	SET FOREIGN_KEY_CHECKS = 0;
 	DELETE FROM employees;
 	DELETE FROM departments;
+	DELETE FROM categories;
 	SET FOREIGN_KEY_CHECKS = 1;
 	INSERT INTO departments (department_id, name_dep, city) VALUES
 		(1, 'Arte', 'Cádiz'),
 		(2, 'Historia', NULL),
 		(3, 'Informática', 'Sevilla')
+	;
+	INSERT INTO categories ( category_id, name_cat, min_salary, max_salary) VALUES 
+		(1, 'Junior', 1000, 1999),
+		(2, 'Senior', 2000, 3500)
 	;
 	INSERT INTO employees (employee_id, department_id, boss_id, name_emp, salary, start_date, end_date, fee) VALUES
 		(1, 1, NULL, 'Pedro', 2300.00, '2017-09-15', NULL, 0.2),
@@ -33,6 +37,5 @@ BEGIN
 END;
 //
 DELIMITER ;
--- #endregion
 
 CALL p_populate();
