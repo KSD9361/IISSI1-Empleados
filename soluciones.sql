@@ -1,19 +1,8 @@
 USE employees_db;
 
-DELIMITER // 
--- rows whose boss is employee 1
-CREATE OR REPLACE FUNCTION f_num_subordinates(p_employee_id INT) RETURNS INT
-READS SQL DATA 
-BEGIN 
-		RETURN (
-			SELECT COUNT(*)
-			FROM employees 
-			WHERE boss_id = p_employee_id AND end_date IS NULL); 
-END //
 
 
-
-
+DELIMITER //
 CREATE OR REPLACE PROCEDURE p_end_contract(
 	p_employee_id INT,
 	p_end_date DATE
@@ -22,7 +11,7 @@ BEGIN
 		DECLARE v_boss_id INT;
       DECLARE v_old_end DATE;
 
-    -- any error (including our SIGNALs) undoes everything and is re-raised
+    
     	DECLARE EXIT HANDLER FOR SQLEXCEPTION
     	BEGIN
         ROLLBACK;
@@ -42,7 +31,7 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El empleado ya ha terminado su contrato';
     END IF;
 
-    -- active subordinates go to the leaving employee's boss (NULL if there is none)
+    
     UPDATE employees SET boss_id = v_boss_id
     WHERE boss_id = p_employee_id AND end_date IS NULL;
 
@@ -51,3 +40,52 @@ BEGIN
 
     COMMIT;
 END //
+DELIMITER ; 
+
+CALL p_populate();
+
+CALL p_end_contract(1, '2026-12-31');
+SELECT f_num_subordinates(1);
+
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_raise_department_salaries(
+		p_department_id INT,
+		p_percentage DOUBLE)
+BEGIN 
+	
+	
+	DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    	BEGIN
+        ROLLBACK;
+        RESIGNAL;
+      END;
+      
+   START TRANSACTION;
+-- Department_id = 1, counting rows associated to that column return 
+   IF (SELECT COUNT(*) FROM employees WHERE department_id = p_department_id AND end_date IS NULL ) < 1 THEN 
+   		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Departments without employees';
+    END IF;
+    
+    
+   if NOT (p_percentage > 0 AND  p_percentage <= 10 ) then 
+   		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'percentage not right';
+   END IF;
+    
+   
+   UPDATE employees SET salary = salary * (1 + (p_percentage/100)) 
+   WHERE department_id = p_department_id AND end_date IS NULL;
+   
+   
+   COMMIT;
+END //
+DELIMITER ; 
+
+CALL p_populate();
+CALL p_raise_department_salaries(1,5);
+
+
+
+
+
+
+	
